@@ -17,8 +17,17 @@ jobs:
         with:
           gradle-version: 8.7
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+        run: |
+          SETTINGS=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n 1)
+          if [ -z "$SETTINGS" ]; then
+            echo "settings.gradle.kts 파일을 찾지 못했습니다. 프로젝트 파일이 저장소에 올라갔는지 확인하세요."
+            find . -not -path './.git/*' | head -50
+            exit 1
+          fi
+          cd "$(dirname "$SETTINGS")"
+          pwd
+          gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: "**/build/outputs/apk/debug/app-debug.apk"
